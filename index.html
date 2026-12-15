@@ -1,665 +1,683 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ระบบแจ้งซ่อมรถ - รวมสินไทยกรุ๊ป</title>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RST Ads Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
-  * { box-sizing: border-box; }
-  body {
-    font-family: "Sarabun", "Segoe UI", Tahoma, sans-serif;
-    background: #f2f4f7;
-    margin: 0;
-    padding: 0;
-    color: #1f2937;
-  }
-  header {
-    background: #0f5132;
-    color: #fff;
-    padding: 20px 16px;
-    text-align: center;
-  }
-  header h1 { margin: 0; font-size: 1.4rem; }
-  header p { margin: 4px 0 0; font-size: 0.9rem; opacity: 0.9; }
-
-  .tabs {
-    display: flex;
-    max-width: 720px;
-    margin: 16px auto 0;
-    padding: 0 16px;
-    gap: 8px;
-  }
-  .tab-btn {
-    flex: 1;
-    padding: 12px;
-    border: none;
-    border-radius: 10px 10px 0 0;
-    background: #e5e7eb;
-    color: #4b5563;
-    font-size: 0.95rem;
-    font-weight: 700;
-    cursor: pointer;
-  }
-  .tab-btn.active {
-    background: #fff;
-    color: #0f5132;
-  }
-
-  .container {
-    max-width: 720px;
-    margin: 0 auto;
-    padding: 0 16px 60px;
-  }
-  .page { display: none; }
-  .page.active { display: block; }
-
-  .card {
-    background: #fff;
-    border-radius: 0 0 12px 12px;
-    padding: 20px;
-    margin-bottom: 20px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-  }
-  .card.plain { border-radius: 12px; }
-  .card h2 {
-    font-size: 1.1rem;
-    margin-top: 0;
-    margin-bottom: 16px;
-    border-bottom: 2px solid #0f5132;
-    padding-bottom: 8px;
-    color: #0f5132;
-  }
-  label {
-    display: block;
-    font-weight: 600;
-    margin-bottom: 6px;
-    font-size: 0.95rem;
-  }
-  .req { color: #dc2626; }
-  input, select, textarea {
-    width: 100%;
-    padding: 12px;
-    font-size: 1rem;
-    border: 1px solid #d1d5db;
-    border-radius: 8px;
-    margin-bottom: 16px;
-    font-family: inherit;
-    background: #fff;
-  }
-  textarea { resize: vertical; min-height: 80px; }
-  input:focus, select:focus, textarea:focus {
-    outline: none;
-    border-color: #0f5132;
-    box-shadow: 0 0 0 3px rgba(15,81,50,0.15);
-  }
-  .row2 {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-  }
-  @media (max-width: 500px) {
-    .row2 { grid-template-columns: 1fr; }
-  }
-  button.submit {
-    width: 100%;
-    padding: 16px;
-    background: #0f5132;
-    color: #fff;
-    border: none;
-    border-radius: 8px;
-    font-size: 1.1rem;
-    font-weight: 700;
-    cursor: pointer;
-  }
-  button.submit:active { background: #0b3d26; }
-  button.submit:disabled { background: #9ca3af; cursor: not-allowed; }
-  .msg {
-    padding: 12px 16px;
-    border-radius: 8px;
-    margin-bottom: 16px;
-    font-size: 0.95rem;
-    display: none;
-  }
-  .msg.success { background: #dcfce7; color: #166534; display: block; }
-  .msg.error { background: #fee2e2; color: #991b1b; display: block; }
-  .msg.warn { background: #fef9c3; color: #854d0e; display: block; }
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.85rem;
-  }
-  th, td {
-    padding: 8px 6px;
-    border-bottom: 1px solid #e5e7eb;
-    text-align: left;
-    white-space: nowrap;
-  }
-  th { background: #f3f4f6; color: #374151; }
-  .table-wrap { overflow-x: auto; }
-  .refresh-btn {
-    background: none;
-    border: 1px solid #0f5132;
-    color: #0f5132;
-    padding: 6px 14px;
-    border-radius: 6px;
-    font-size: 0.85rem;
-    cursor: pointer;
-    float: right;
-  }
-  .edit-btn {
-    background: #0f5132;
-    color: #fff;
-    border: none;
-    padding: 6px 12px;
-    border-radius: 6px;
-    font-size: 0.8rem;
-    cursor: pointer;
-  }
-  .badge {
-    display: inline-block;
-    padding: 2px 8px;
-    border-radius: 10px;
-    font-size: 0.75rem;
-    font-weight: 600;
-  }
-  .badge.wait { background: #fef9c3; color: #854d0e; }
-  .badge.doing { background: #dbeafe; color: #1e40af; }
-  .badge.done { background: #dcfce7; color: #166534; }
-  .footer-note {
-    text-align: center;
-    font-size: 0.8rem;
-    color: #6b7280;
-    margin-top: 10px;
-  }
-  .search-box {
-    margin-bottom: 12px;
-  }
-
-  /* Modal */
-  .overlay {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.5);
-    z-index: 50;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-  }
-  .overlay.open { display: flex; }
-  .modal {
-    background: #fff;
-    border-radius: 12px;
-    padding: 20px;
-    width: 100%;
-    max-width: 480px;
-    max-height: 90vh;
-    overflow-y: auto;
-  }
-  .modal h3 {
-    margin-top: 0;
-    color: #0f5132;
-    border-bottom: 2px solid #0f5132;
-    padding-bottom: 8px;
-  }
-  .modal-info {
-    background: #f3f4f6;
-    border-radius: 8px;
-    padding: 10px 12px;
-    font-size: 0.85rem;
-    margin-bottom: 16px;
-    color: #4b5563;
-  }
-  .modal-actions {
-    display: flex;
-    gap: 10px;
-  }
-  .modal-actions button {
-    flex: 1;
-    padding: 12px;
-    border-radius: 8px;
-    font-size: 1rem;
-    font-weight: 700;
-    border: none;
-    cursor: pointer;
-  }
-  .btn-cancel { background: #e5e7eb; color: #374151; }
-  .btn-save { background: #0f5132; color: #fff; }
+:root{
+  --bg:#f5f6f4; --card:#fff; --ink:#1d2320; --muted:#68716c; --line:#e3e6e2; --soft:#eef1ed;
+  --brand:#b3261e; --brand-soft:#fbeceb; --good:#1e7b4f; --good-soft:#e5f4ec; --warn:#a86400; --warn-soft:#fdf2dd;
+  --bad:#b3261e; --bad-soft:#fbeceb; --info:#2a5d9f; --info-soft:#e8eff9;
+  --c-spend:#9aa59f; --c-chat:#2a5d9f; --c-phone:#1e7b4f; --c-appt:#d27a00;
+  --r:12px; --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 'IBM Plex Sans Thai',system-ui,sans-serif}
+button{font:inherit;cursor:pointer}
+input,select{font:inherit}
+.wrap{max-width:1500px;margin:0 auto;padding:16px 18px 60px}
+header.top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand .logo{width:34px;height:34px;border-radius:9px;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:700}
+.brand h1{font-size:18px;margin:0;line-height:1.2}
+.brand .sub{color:var(--muted);font-size:12px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;color:var(--ink)}
+.btn:hover{border-color:#c9ceca}
+.btn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.sm{padding:3px 9px;font-size:12.5px}
+.controls{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:8px 10px;margin-bottom:12px}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg button{border:1px solid transparent;background:var(--soft);border-radius:7px;padding:4px 10px;font-size:13px;color:var(--ink)}
+.seg button.on{background:var(--ink);color:#fff}
+.controls .sep{width:1px;height:22px;background:var(--line);margin:0 4px}
+.controls label{font-size:12.5px;color:var(--muted)}
+.controls input[type=date],.controls select{border:1px solid var(--line);border-radius:7px;padding:3px 6px;background:#fff}
+.rangeNote{font-size:12px;color:var(--muted);margin-left:auto}
+nav.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:14px;overflow-x:auto}
+nav.tabs button{border:0;background:none;padding:9px 14px;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap;font-weight:500}
+nav.tabs button.on{color:var(--ink);border-bottom-color:var(--brand)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.card h2{font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.card h2 .hint{font-weight:400;color:var(--muted);font-size:12px}
+.grid{display:grid;gap:12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.kpi .l{font-size:12px;color:var(--muted)}
+.kpi .v{font-size:22px;font-weight:600;line-height:1.25;font-variant-numeric:tabular-nums}
+.kpi .s{font-size:11.5px;color:var(--muted)}
+.kpi.good{border-color:#bfe2cf;background:var(--good-soft)}
+.kpi.hl{border-color:#f0d29d;background:#fffaf0}
+.today{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
+.today .kpi .v{font-size:20px}
+.delta{font-size:11.5px;font-weight:500}
+.delta.up{color:var(--good)} .delta.down{color:var(--bad)}
+.two{display:grid;grid-template-columns:1.2fr 1fr;gap:12px}
+@media (max-width:1000px){.two{grid-template-columns:1fr}}
+.alerts{display:flex;flex-direction:column;gap:6px}
+.alert{display:flex;gap:8px;align-items:flex-start;padding:7px 10px;border-radius:8px;font-size:13px}
+.alert .ic{font-weight:700;width:16px;flex:none;text-align:center}
+.alert.bad{background:var(--bad-soft)} .alert.bad .ic{color:var(--bad)}
+.alert.warn{background:var(--warn-soft)} .alert.warn .ic{color:var(--warn)}
+.alert.good{background:var(--good-soft)} .alert.good .ic{color:var(--good)}
+.alert.info{background:var(--info-soft)} .alert.info .ic{color:var(--info)}
+.id{font-family:var(--mono);font-size:12.5px;color:var(--info);cursor:pointer;text-decoration:none;border-bottom:1px dotted #9db5d8;white-space:nowrap}
+.id:hover{color:var(--ink)}
+.idp{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.tblwrap{overflow:auto;border:1px solid var(--line);border-radius:10px;background:#fff;max-height:75vh}
+table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
+table.t th,table.t td{padding:6px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+table.t th{position:sticky;top:0;background:#f8f9f7;z-index:2;font-weight:600;font-size:12px;color:#3d4541;cursor:pointer;user-select:none}
+table.t th.l,table.t td.l{text-align:left}
+table.t td.wrap{white-space:normal;min-width:220px;max-width:380px}
+table.t tr:hover td{background:#fafbf9}
+table.t .sticky{position:sticky;left:0;background:#fff;z-index:1}
+table.t th.sticky{z-index:3;background:#f8f9f7}
+table.t tfoot td{font-weight:600;background:#f8f9f7;position:sticky;bottom:0}
+.nm{font-size:11.5px;color:var(--muted);max-width:220px;overflow:hidden;text-overflow:ellipsis;display:block}
+.b{display:inline-block;border-radius:6px;padding:1px 7px;font-size:11.5px;font-weight:500;white-space:nowrap}
+.b.g{background:var(--good-soft);color:var(--good)} .b.r{background:var(--bad-soft);color:var(--bad)}
+.b.y{background:var(--warn-soft);color:var(--warn)} .b.n{background:var(--soft);color:var(--muted)}
+.b.i{background:var(--info-soft);color:var(--info)}
+.num-good{color:var(--good);font-weight:600} .num-bad{color:var(--bad);font-weight:600} .num-warn{color:var(--warn);font-weight:600}
+.muted{color:var(--muted)} .small{font-size:12px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+.chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 10px;font-size:12.5px}
+.chips button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.toolbar input[type=search]{border:1px solid var(--line);border-radius:8px;padding:5px 10px;min-width:240px;background:#fff}
+.chartbox{position:relative;height:280px}
+.fresh{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin-bottom:12px}
+.fresh b{color:var(--ink);font-weight:500}
+.fresh .stale{color:var(--bad)}
+.drawer-bg{position:fixed;inset:0;background:rgba(20,25,22,.25);z-index:50;display:none}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(760px,100vw);background:#fff;z-index:51;box-shadow:-8px 0 30px rgba(0,0,0,.12);transform:translateX(102%);transition:transform .2s ease;display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.drawer-bg.open{display:block}
+.drawer .dh{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.drawer .db{padding:14px 18px;overflow:auto;flex:1}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:4px 12px;font-size:13px;margin-bottom:12px}
+.kv div:nth-child(odd){color:var(--muted)}
+.loading{display:grid;place-items:center;min-height:60vh;color:var(--muted);text-align:center}
+.spin{width:34px;height:34px;border:3px solid var(--line);border-top-color:var(--brand);border-radius:50%;animation:sp 1s linear infinite;margin:0 auto 12px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.err{background:var(--bad-soft);color:var(--bad);padding:12px;border-radius:10px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-bottom:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.note{font-size:12px;color:var(--muted);margin-top:8px}
+.copy{border:1px solid var(--line);background:#fff;border-radius:6px;font-size:11px;padding:0 6px;margin-left:4px}
+.section{margin-bottom:14px}
+.split{display:flex;gap:6px;flex-wrap:wrap}
 </style>
 </head>
 <body>
-
-<header>
-  <h1>🚚 ระบบแจ้งซ่อมรถ</h1>
-  <p>รวมสินไทยกรุ๊ป</p>
-</header>
-
-<div class="tabs">
-  <button class="tab-btn active" id="tabBtnNew" onclick="switchTab('new')">📝 แจ้งซ่อมใหม่</button>
-  <button class="tab-btn" id="tabBtnHistory" onclick="switchTab('history')">📋 ประวัติ / แก้ไขสถานะ</button>
-</div>
-
-<div class="container">
-
-  <!-- หน้าแจ้งซ่อมใหม่ -->
-  <div class="page active" id="page-new">
-    <div class="card">
-      <h2>แจ้งซ่อมรถ</h2>
-      <div id="msgBox" class="msg"></div>
-
-      <form id="repairForm">
-        <div class="row2">
-          <div>
-            <label>วันที่แจ้ง <span class="req">*</span></label>
-            <input type="date" id="reportDate" required>
-          </div>
-          <div>
-            <label>เวลา <span class="req">*</span></label>
-            <input type="time" id="reportTime" required>
-          </div>
-        </div>
-
-        <label>ชื่อผู้แจ้ง <span class="req">*</span></label>
-        <input type="text" id="reporter" placeholder="ชื่อ-นามสกุล" required>
-
-        <label>แผนก / หน่วยงาน <span class="req">*</span></label>
-        <input type="text" id="department" placeholder="เช่น ฝ่ายขนส่ง" required>
-
-        <div class="row2">
-          <div>
-            <label>ทะเบียนรถ <span class="req">*</span></label>
-            <input type="text" id="plate" placeholder="เช่น 82-1234" required>
-          </div>
-          <div>
-            <label>ประเภทรถ</label>
-            <select id="vehicleType">
-              <option value="รถบรรทุก">รถบรรทุก</option>
-              <option value="รถกระบะ">รถกระบะ</option>
-              <option value="รถตู้">รถตู้</option>
-              <option value="รถเก๋ง">รถเก๋ง</option>
-              <option value="อื่นๆ">อื่นๆ</option>
-            </select>
-          </div>
-        </div>
-
-        <label>เลขไมล์ปัจจุบัน (กม.)</label>
-        <input type="number" id="mileage" placeholder="ไม่บังคับ" min="0">
-
-        <label>อาการ / ปัญหาที่พบ <span class="req">*</span></label>
-        <textarea id="issue" placeholder="อธิบายอาการที่พบโดยละเอียด" required></textarea>
-
-        <div class="row2">
-          <div>
-            <label>ระดับความเร่งด่วน</label>
-            <select id="urgency">
-              <option value="ปกติ">ปกติ</option>
-              <option value="ด่วน">ด่วน</option>
-              <option value="ด่วนมาก">ด่วนมาก</option>
-            </select>
-          </div>
-          <div>
-            <label>สถานะ</label>
-            <select id="status">
-              <option value="รอดำเนินการ">รอดำเนินการ</option>
-              <option value="กำลังซ่อม">กำลังซ่อม</option>
-              <option value="ซ่อมเสร็จแล้ว">ซ่อมเสร็จแล้ว</option>
-            </select>
-          </div>
-        </div>
-
-        <label>ผู้รับผิดชอบ / ช่างซ่อม</label>
-        <input type="text" id="technician" placeholder="ไม่บังคับ กรอกภายหลังได้">
-
-        <label>ค่าใช้จ่าย (บาท)</label>
-        <input type="number" id="cost" placeholder="ไม่บังคับ กรอกภายหลังได้" min="0">
-
-        <label>หมายเหตุ</label>
-        <textarea id="note" placeholder="ไม่บังคับ"></textarea>
-
-        <button type="submit" class="submit" id="submitBtn">ส่งแจ้งซ่อม</button>
-      </form>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">R</div>
+      <div><h1>RST Ads Dashboard</h1><div class="sub" id="subline">กำลังโหลด…</div></div>
     </div>
-
-    <div class="card">
-      <h2>รายการแจ้งซ่อมล่าสุด <button class="refresh-btn" type="button" onclick="loadPreview()">🔄 รีเฟรช</button></h2>
-      <div id="previewMsg" class="msg"></div>
-      <div class="table-wrap">
-        <table id="previewTable">
-          <thead>
-            <tr>
-              <th>วันที่</th>
-              <th>ทะเบียน</th>
-              <th>ผู้แจ้ง</th>
-              <th>อาการ</th>
-              <th>ความเร่งด่วน</th>
-              <th>สถานะ</th>
-            </tr>
-          </thead>
-          <tbody id="previewBody">
-            <tr><td colspan="6" style="text-align:center;color:#9ca3af;">ยังไม่มีข้อมูล / กด รีเฟรช</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="footer-note">ข้อมูลทั้งหมดถูกบันทึกลง Google Sheet กลางโดยอัตโนมัติ</p>
+    <div class="split">
+      <button class="btn" id="btnRefresh" title="ดึงข้อมูลใหม่จากชีตทันที">↻ รีเฟรชข้อมูล</button>
     </div>
+  </header>
+
+  <div class="controls" id="controls" style="display:none">
+    <div class="seg" id="presets"></div>
+    <div class="sep"></div>
+    <label>นับวันแบบ</label>
+    <select id="mode"><option value="acct">วันบัญชี (15:00–15:00)</option><option value="th">เวลาไทย (00:00–24:00)</option></select>
+    <input type="date" id="dFrom"><span class="muted">ถึง</span><input type="date" id="dTo">
+    <span class="rangeNote" id="rangeNote"></span>
   </div>
 
-  <!-- หน้าประวัติ / แก้ไขสถานะ -->
-  <div class="page" id="page-history">
-    <div class="card plain">
-      <h2>ประวัติการแจ้งซ่อมทั้งหมด <button class="refresh-btn" type="button" onclick="loadHistory()">🔄 รีเฟรช</button></h2>
-      <input type="text" class="search-box" id="searchBox" placeholder="ค้นหาด้วยทะเบียนรถ หรือ ชื่อผู้แจ้ง">
-      <div id="historyMsg" class="msg"></div>
-      <div class="table-wrap">
-        <table id="historyTable">
-          <thead>
-            <tr>
-              <th>วันที่แจ้ง</th>
-              <th>ทะเบียน</th>
-              <th>ผู้แจ้ง</th>
-              <th>อาการ</th>
-              <th>ความเร่งด่วน</th>
-              <th>สถานะ</th>
-              <th>ผู้รับผิดชอบ</th>
-              <th>วันที่ซ่อมเสร็จ</th>
-              <th>ค่าใช้จ่าย</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody id="historyBody">
-            <tr><td colspan="10" style="text-align:center;color:#9ca3af;">กำลังโหลด...</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="footer-note">กด "แก้ไข" เพื่ออัปเดตสถานะให้เป็นปัจจุบันของแต่ละคัน</p>
-    </div>
-  </div>
+  <nav class="tabs" id="tabs" style="display:none">
+    <button data-tab="overview" class="on">ภาพรวม</button>
+    <button data-tab="ads">ราย Ad ID / Ad set / Campaign</button>
+    <button data-tab="leads">เบอร์ + ผลติดตาม</button>
+    <button data-tab="crm">นัด & ยอดขาย (CRM)</button>
+    <button data-tab="changes">การแก้แอด</button>
+  </nav>
 
+  <main id="main"><div class="loading"><div><div class="spin"></div>กำลังดึงข้อมูลจาก Ads Data, Tracker และ CRM…<br><span class="small">ครั้งแรกอาจใช้เวลา 20–60 วินาที</span></div></div></main>
 </div>
 
-<!-- Modal แก้ไขสถานะ -->
-<div class="overlay" id="editOverlay">
-  <div class="modal">
-    <h3>แก้ไขสถานะการซ่อม</h3>
-    <div class="modal-info" id="editInfo"></div>
-    <div id="editMsg" class="msg"></div>
-
-    <label>สถานะ</label>
-    <select id="editStatus">
-      <option value="รอดำเนินการ">รอดำเนินการ</option>
-      <option value="กำลังซ่อม">กำลังซ่อม</option>
-      <option value="ซ่อมเสร็จแล้ว">ซ่อมเสร็จแล้ว</option>
-    </select>
-
-    <label>ผู้รับผิดชอบ / ช่างซ่อม</label>
-    <input type="text" id="editTechnician" placeholder="ไม่บังคับ">
-
-    <label>วันที่ซ่อมเสร็จ</label>
-    <input type="date" id="editFinishDate">
-
-    <label>ค่าใช้จ่าย (บาท)</label>
-    <input type="number" id="editCost" min="0" placeholder="ไม่บังคับ">
-
-    <label>หมายเหตุ</label>
-    <textarea id="editNote" placeholder="ไม่บังคับ"></textarea>
-
-    <div class="modal-actions">
-      <button class="btn-cancel" type="button" onclick="closeEditModal()">ยกเลิก</button>
-      <button class="btn-save" type="button" id="saveEditBtn" onclick="saveEdit()">บันทึก</button>
-    </div>
-  </div>
-</div>
+<div class="drawer-bg" id="dbg"></div>
+<aside class="drawer" id="drawer"><div class="dh" id="dh"></div><div class="db" id="db"></div></aside>
 
 <script>
-  // ==== ตั้งค่าตรงนี้: วาง URL ของ Google Apps Script Web App ที่ deploy แล้ว ====
-  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzCqGBQyR0TcBF5tJtD7EqXlNpm_GworyC3XaOdcHo40OrZvwFUf3-uVFX05XwGmjXfBQ/exec";
-  // ==========================================================================
+/* =========================== state & helpers =========================== */
+var D = null, IDX = null;
+var S = { preset: 'acct7', mode: 'acct', from: '', to: '', tab: 'overview', group: 'ad', onlyActive: false, q: '',
+  sort: { k: 'spend', dir: -1 }, leadCat: 'all', leadKind: 'ad', leadQ: '', fuCat: 'key', fuQ: '', chQ: '', chHuman: true };
+var CAT = {
+  sale: { t: 'ทำสัญญา/ซื้อ', c: 'g' }, appt: { t: 'นัด/เข้าพบ', c: 'g' }, visit: { t: 'จะมาดูรถ', c: 'y' },
+  info: { t: 'ขอรายละเอียด', c: 'i' }, think: { t: 'พิจารณา', c: 'n' }, noans: { t: 'ไม่รับสาย', c: 'r' },
+  no: { t: 'ไม่สนใจ', c: 'r' }, other: { t: 'อื่นๆ', c: 'n' }, none: { t: 'ยังไม่ติดตาม', c: 'y' }
+};
+var CAT_ORDER = ['sale', 'appt', 'visit', 'info', 'think', 'noans', 'no', 'other', 'none'];
+var TH_M = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+var fmtCache = {};
+function dtf(tz) { return fmtCache[tz] || (fmtCache[tz] = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' })); }
+function parts(ms, tz) { var o = {}; dtf(tz).formatToParts(new Date(ms)).forEach(function (p) { o[p.type] = p.value; }); return o; }
+function dayOf(ms, tz) { var p = parts(ms, tz); return p.year + '-' + p.month + '-' + p.day; }
+function tzOff(ms, tz) { var p = parts(ms, tz); return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute, +p.second) - Math.floor(ms / 1000) * 1000; }
+function dayStart(day, tz) { var g = Date.UTC(+day.slice(0, 4), +day.slice(5, 7) - 1, +day.slice(8, 10)); var t = g - tzOff(g, tz); return g - tzOff(t, tz); }
+function addDays(day, n) { var d = new Date(Date.UTC(+day.slice(0, 4), +day.slice(5, 7) - 1, +day.slice(8, 10)) + n * 864e5); return d.toISOString().slice(0, 10); }
+function daysBetween(a, b) { var out = [], d = a; while (d <= b && out.length < 400) { out.push(d); d = addDays(d, 1); } return out; }
+function ACCT() { return D.cfg.acctTz; } function TH() { return D.cfg.thTz; }
+function tzOfMode() { return S.mode === 'acct' ? ACCT() : TH(); }
+function keyDay(ms) { return dayOf(ms, tzOfMode()); }
+function inR(ms) { var k = keyDay(ms); return k >= S.from && k <= S.to; }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function n0(v) { return v == null || isNaN(v) ? '—' : Math.round(v).toLocaleString('en-US'); }
+function baht(v) { return v == null || !isFinite(v) ? '—' : '฿' + Math.round(v).toLocaleString('en-US'); }
+function pct(v) { return v == null || !isFinite(v) ? '—' : Math.round(v * 100) + '%'; }
+function div(a, b) { return b > 0 ? a / b : null; }
+function tTH(ms, withDay) { if (!ms) return '—'; var p = parts(ms, TH()); var s = p.hour + ':' + p.minute; return withDay === false ? s : (+p.day) + ' ' + TH_M[+p.month - 1] + ' ' + s; }
+function dLabel(day) { return (+day.slice(8, 10)) + ' ' + TH_M[+day.slice(5, 7) - 1]; }
+function ago(ms) { if (!ms) return '—'; var m = Math.round((D.now - ms) / 60000); if (m < 1) return 'เมื่อสักครู่'; if (m < 60) return m + ' นาทีก่อน'; var h = Math.floor(m / 60); if (h < 24) return h + ' ชม. ' + (m % 60) + ' นาทีก่อน'; return Math.floor(h / 24) + ' วันก่อน'; }
+function phoneFmt(p) { p = '0' + p; return p.slice(0, 3) + '-' + p.slice(3, 6) + '-' + p.slice(6); }
+function idLink(id, kind) { if (!id) return '<span class="muted">—</span>'; return '<a class="id" data-open="' + (kind || 'ad') + ':' + esc(id) + '">' + esc(id) + '</a>'; }
+function catBadge(c) { var x = CAT[c] || CAT.other; return '<span class="b ' + x.c + '">' + x.t + '</span>'; }
+function stBadge(eff) {
+  if (!eff) return '<span class="b n">—</span>';
+  var map = { ACTIVE: ['g', 'เปิด'], PAUSED: ['n', 'ปิด'], ADSET_PAUSED: ['n', 'ad set ปิด'], CAMPAIGN_PAUSED: ['n', 'แคมเปญปิด'],
+    PENDING_REVIEW: ['y', 'รอตรวจ'], IN_PROCESS: ['y', 'กำลังประมวลผล'], WITH_ISSUES: ['r', 'มีปัญหา'], DISAPPROVED: ['r', 'ไม่ผ่าน'], ARCHIVED: ['n', 'เก็บถาวร'], DELETED: ['n', 'ลบแล้ว'] };
+  var m = map[eff] || ['n', eff]; return '<span class="b ' + m[0] + '" title="' + esc(eff) + '">' + m[1] + '</span>';
+}
+function isLive(eff) { return /^(ACTIVE|PENDING_REVIEW|IN_PROCESS|WITH_ISSUES|DISAPPROVED)$/.test(eff || ''); }
+function $(id) { return document.getElementById(id); }
 
-  const form = document.getElementById('repairForm');
-  const msgBox = document.getElementById('msgBox');
-  const submitBtn = document.getElementById('submitBtn');
-  const previewMsg = document.getElementById('previewMsg');
-  const previewBody = document.getElementById('previewBody');
-  const historyMsg = document.getElementById('historyMsg');
-  const historyBody = document.getElementById('historyBody');
-  const searchBox = document.getElementById('searchBox');
+/* =========================== load =========================== */
+function load(force) {
+  $('btnRefresh').disabled = true; $('btnRefresh').textContent = '↻ กำลังดึง…';
+  google.script.run.withSuccessHandler(function (s) {
+    try { D = JSON.parse(s); prep(); if (!S.from) applyPreset(S.preset); render(); }
+    catch (e) { showErr(e); }
+    $('btnRefresh').disabled = false; $('btnRefresh').textContent = '↻ รีเฟรชข้อมูล';
+  }).withFailureHandler(function (e) { showErr(e); $('btnRefresh').disabled = false; $('btnRefresh').textContent = '↻ รีเฟรชข้อมูล'; }).getDashboard(!!force);
+}
+function showErr(e) { $('main').innerHTML = '<div class="err"><b>ดึงข้อมูลไม่สำเร็จ</b><br>' + esc(e && e.message || e) + '</div>'; }
 
-  let historyRows = [];
-  let editingId = null;
+function prep() {
+  IDX = { leadByAd: {}, adsetName: {} };
+  D.leads.forEach(function (L) { if (L.ad) (IDX.leadByAd[L.ad] = IDX.leadByAd[L.ad] || []).push(L); });
+  // ชื่อ ad set ซ้ำกันกี่ ID
+  var nm = {}; Object.keys(D.adsets).forEach(function (id) { var n = (D.adsets[id].n || '').trim(); if (n) (nm[n] = nm[n] || []).push(id); });
+  IDX.dupNames = nm;
+  $('controls').style.display = ''; $('tabs').style.display = '';
+  $('subline').textContent = 'ข้อมูล ณ ' + tTH(D.now) + ' (เวลาไทย) · ดึงย้อนหลัง ' + D.cfg.daysBack + ' วัน';
+}
 
-  // ตั้งวันที่/เวลาเริ่มต้นเป็นปัจจุบัน
-  function resetDateTimeDefaults() {
-    const now = new Date();
-    document.getElementById('reportDate').value = now.toISOString().slice(0,10);
-    document.getElementById('reportTime').value = now.toTimeString().slice(0,5);
-  }
-  resetDateTimeDefaults();
+/* =========================== presets / range =========================== */
+var PRESETS = [
+  ['th0', 'วันนี้ (ไทย)'], ['th1', 'เมื่อวาน (ไทย)'], ['acct0', 'วันบัญชีปัจจุบัน'], ['acct1', 'วันบัญชีที่แล้ว'],
+  ['acct3', '3 วัน'], ['acct7', '7 วัน'], ['acct14', '14 วัน'], ['acct30', '30 วัน']
+];
+function applyPreset(p) {
+  S.preset = p;
+  var thToday = dayOf(D.now, TH()), acToday = dayOf(D.now, ACCT());
+  if (p === 'th0') { S.mode = 'th'; S.from = S.to = thToday; }
+  else if (p === 'th1') { S.mode = 'th'; S.from = S.to = addDays(thToday, -1); }
+  else if (p === 'acct0') { S.mode = 'acct'; S.from = S.to = acToday; }
+  else if (p === 'acct1') { S.mode = 'acct'; S.from = S.to = addDays(acToday, -1); }
+  else { var n = +p.replace('acct', ''); S.mode = 'acct'; S.to = acToday; S.from = addDays(acToday, -(n - 1)); }
+}
+function renderControls() {
+  $('presets').innerHTML = PRESETS.map(function (p) { return '<button data-p="' + p[0] + '" class="' + (S.preset === p[0] ? 'on' : '') + '">' + p[1] + '</button>'; }).join('');
+  $('mode').value = S.mode; $('dFrom').value = S.from; $('dTo').value = S.to;
+  var tz = tzOfMode();
+  var a = dayStart(S.from, tz), b = Math.min(dayStart(addDays(S.to, 1), tz), D.now);
+  $('rangeNote').innerHTML = 'ช่วงที่ดู (เวลาไทย): <b>' + tTH(a) + '</b> → <b>' + tTH(b) + '</b>';
+}
 
-  function showMsg(el, text, type) {
-    el.textContent = text;
-    el.className = 'msg ' + type;
-  }
-
-  function isConfigured() {
-    return SCRIPT_URL && SCRIPT_URL.indexOf('https://script.google.com') === 0;
-  }
-
-  function badgeFor(status) {
-    if (status === 'ซ่อมเสร็จแล้ว') return '<span class="badge done">' + status + '</span>';
-    if (status === 'กำลังซ่อม') return '<span class="badge doing">' + status + '</span>';
-    return '<span class="badge wait">' + (status || '') + '</span>';
-  }
-
-  function switchTab(name) {
-    document.getElementById('page-new').classList.toggle('active', name === 'new');
-    document.getElementById('page-history').classList.toggle('active', name === 'history');
-    document.getElementById('tabBtnNew').classList.toggle('active', name === 'new');
-    document.getElementById('tabBtnHistory').classList.toggle('active', name === 'history');
-    if (name === 'history') loadHistory();
-  }
-
-  // ---------- ส่งแจ้งซ่อมใหม่ ----------
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
-
-    const payload = {
-      mode: 'create',
-      date: document.getElementById('reportDate').value,
-      time: document.getElementById('reportTime').value,
-      reporter: document.getElementById('reporter').value.trim(),
-      department: document.getElementById('department').value.trim(),
-      plate: document.getElementById('plate').value.trim(),
-      vehicleType: document.getElementById('vehicleType').value,
-      mileage: document.getElementById('mileage').value,
-      issue: document.getElementById('issue').value.trim(),
-      urgency: document.getElementById('urgency').value,
-      status: document.getElementById('status').value,
-      technician: document.getElementById('technician').value.trim(),
-      cost: document.getElementById('cost').value,
-      note: document.getElementById('note').value.trim()
-    };
-
-    if (!isConfigured()) {
-      const backup = JSON.parse(localStorage.getItem('repairBackup') || '[]');
-      backup.push(payload);
-      localStorage.setItem('repairBackup', JSON.stringify(backup));
-      showMsg(msgBox, '⚠️ ยังไม่ได้เชื่อมต่อ Google Sheet (ดูคู่มือติดตั้ง) ข้อมูลถูกเก็บสำรองไว้ในเครื่องนี้ชั่วคราว', 'warn');
-      form.reset();
-      resetDateTimeDefaults();
-      return;
-    }
-
-    submitBtn.disabled = true;
-    submitBtn.textContent = 'กำลังส่ง...';
-
-    fetch(SCRIPT_URL, {
-      method: 'POST',
-      mode: 'no-cors',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(payload)
-    }).then(function () {
-      showMsg(msgBox, '✅ ส่งข้อมูลแจ้งซ่อมเรียบร้อยแล้ว', 'success');
-      form.reset();
-      resetDateTimeDefaults();
-      loadPreview();
-    }).catch(function (err) {
-      showMsg(msgBox, '❌ ส่งข้อมูลไม่สำเร็จ กรุณาลองใหม่ (' + err + ')', 'error');
-    }).finally(function () {
-      submitBtn.disabled = false;
-      submitBtn.textContent = 'ส่งแจ้งซ่อม';
-    });
+/* =========================== aggregation =========================== */
+function emptyM() { return { spend: 0, impr: 0, clicks: 0, msg: 0, lm: 0, chat: 0, ph: 0, phNew: 0, phDup: 0, sale: 0, appt: 0, visit: 0, info: 0, think: 0, noans: 0, no: 0, other: 0, none: 0, ids: {} }; }
+function aggAds() {
+  var by = {};
+  function m(id) { return by[id] || (by[id] = emptyM()); }
+  if (S.mode === 'acct') D.daily.forEach(function (d) { if (d[0] < S.from || d[0] > S.to) return; var x = m(d[1]); x.spend += d[2]; x.impr += d[3]; x.clicks += d[4]; x.msg += d[5]; x.lm += d[6]; });
+  D.chats.forEach(function (c) { var t = c[0] * 1000; if (inR(t)) m(c[1]).chat++; });
+  var seen = {};
+  D.leads.forEach(function (L) {
+    if (!L.ad || !inR(L.t)) return;
+    var k = L.ad + '|' + L.p; if (seen[k]) return; seen[k] = 1;
+    var x = m(L.ad); x.ph++; if (L.dup) x.phDup++; else x.phNew++;
+    var c = L.crm ? L.crm.cat : 'none'; x[c] = (x[c] || 0) + 1;
   });
-
-  // ---------- รายการล่าสุด (หน้าแรก) ----------
-  function loadPreview() {
-    if (!isConfigured()) {
-      showMsg(previewMsg, 'ยังไม่ได้เชื่อมต่อ Google Sheet จึงไม่สามารถแสดงรายการล่าสุดได้', 'warn');
-      return;
-    }
-    previewMsg.className = 'msg';
-    fetch(SCRIPT_URL + '?action=list&limit=10')
-      .then(function (res) { return res.json(); })
-      .then(function (data) {
-        const rows = (data && data.rows) || [];
-        if (rows.length === 0) {
-          previewBody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#9ca3af;">ยังไม่มีข้อมูล</td></tr>';
-          return;
-        }
-        previewBody.innerHTML = rows.map(function (r) {
-          return '<tr>' +
-            '<td>' + (r.date || '') + '</td>' +
-            '<td>' + (r.plate || '') + '</td>' +
-            '<td>' + (r.reporter || '') + '</td>' +
-            '<td>' + (r.issue || '') + '</td>' +
-            '<td>' + (r.urgency || '') + '</td>' +
-            '<td>' + badgeFor(r.status) + '</td>' +
-            '</tr>';
-        }).join('');
-      })
-      .catch(function (err) {
-        showMsg(previewMsg, 'โหลดรายการล่าสุดไม่สำเร็จ (' + err + ')', 'error');
-      });
-  }
-
-  // ---------- ประวัติทั้งหมด + แก้ไข ----------
-  function loadHistory() {
-    if (!isConfigured()) {
-      showMsg(historyMsg, 'ยังไม่ได้เชื่อมต่อ Google Sheet (ดูคู่มือติดตั้ง)', 'warn');
-      historyBody.innerHTML = '';
-      return;
-    }
-    historyMsg.className = 'msg';
-    historyBody.innerHTML = '<tr><td colspan="10" style="text-align:center;color:#9ca3af;">กำลังโหลด...</td></tr>';
-    fetch(SCRIPT_URL + '?action=list&limit=1000')
-      .then(function (res) { return res.json(); })
-      .then(function (data) {
-        historyRows = (data && data.rows) || [];
-        renderHistory();
-      })
-      .catch(function (err) {
-        showMsg(historyMsg, 'โหลดประวัติไม่สำเร็จ (' + err + ')', 'error');
-      });
-  }
-
-  function renderHistory() {
-    const query = (searchBox.value || '').trim().toLowerCase();
-    const filtered = historyRows.filter(function (r) {
-      if (!query) return true;
-      return (r.plate || '').toLowerCase().indexOf(query) !== -1 ||
-             (r.reporter || '').toLowerCase().indexOf(query) !== -1;
-    });
-
-    if (filtered.length === 0) {
-      historyBody.innerHTML = '<tr><td colspan="10" style="text-align:center;color:#9ca3af;">ไม่พบข้อมูล</td></tr>';
-      return;
-    }
-
-    historyBody.innerHTML = filtered.map(function (r) {
-      return '<tr>' +
-        '<td>' + (r.date || '') + '</td>' +
-        '<td>' + (r.plate || '') + '</td>' +
-        '<td>' + (r.reporter || '') + '</td>' +
-        '<td>' + (r.issue || '') + '</td>' +
-        '<td>' + (r.urgency || '') + '</td>' +
-        '<td>' + badgeFor(r.status) + '</td>' +
-        '<td>' + (r.technician || '-') + '</td>' +
-        '<td>' + (r.finishDate || '-') + '</td>' +
-        '<td>' + (r.cost || '-') + '</td>' +
-        '<td><button class="edit-btn" onclick="openEditModal(\'' + r.id + '\')">แก้ไข</button></td>' +
-        '</tr>';
-    }).join('');
-  }
-
-  searchBox.addEventListener('input', renderHistory);
-
-  // ---------- Modal แก้ไข ----------
-  function openEditModal(id) {
-    const r = historyRows.find(function (x) { return x.id === id; });
-    if (!r) return;
-    editingId = id;
-
-    document.getElementById('editInfo').textContent =
-      'ทะเบียน: ' + (r.plate || '-') + ' | ผู้แจ้ง: ' + (r.reporter || '-') + ' | อาการ: ' + (r.issue || '-');
-    document.getElementById('editStatus').value = r.status || 'รอดำเนินการ';
-    document.getElementById('editTechnician').value = r.technician || '';
-    document.getElementById('editFinishDate').value = r.finishDate && r.finishDate !== '-' ? r.finishDate : '';
-    document.getElementById('editCost').value = r.cost || '';
-    document.getElementById('editNote').value = r.note || '';
-    document.getElementById('editMsg').className = 'msg';
-
-    document.getElementById('editOverlay').classList.add('open');
-  }
-
-  function closeEditModal() {
-    document.getElementById('editOverlay').classList.remove('open');
-    editingId = null;
-  }
-
-  function saveEdit() {
-    if (!editingId) return;
-    if (!isConfigured()) {
-      showMsg(document.getElementById('editMsg'), 'ยังไม่ได้เชื่อมต่อ Google Sheet', 'error');
-      return;
-    }
-
-    const payload = {
-      mode: 'update',
-      id: editingId,
-      status: document.getElementById('editStatus').value,
-      technician: document.getElementById('editTechnician').value.trim(),
-      finishDate: document.getElementById('editFinishDate').value,
-      cost: document.getElementById('editCost').value,
-      note: document.getElementById('editNote').value.trim()
-    };
-
-    const saveBtn = document.getElementById('saveEditBtn');
-    saveBtn.disabled = true;
-    saveBtn.textContent = 'กำลังบันทึก...';
-
-    fetch(SCRIPT_URL, {
-      method: 'POST',
-      mode: 'no-cors',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(payload)
-    }).then(function () {
-      closeEditModal();
-      // รอสักครู่ให้ Apps Script บันทึกเสร็จ แล้วโหลดประวัติใหม่
-      setTimeout(loadHistory, 800);
-    }).catch(function (err) {
-      showMsg(document.getElementById('editMsg'), 'บันทึกไม่สำเร็จ (' + err + ')', 'error');
-    }).finally(function () {
-      saveBtn.disabled = false;
-      saveBtn.textContent = 'บันทึก';
-    });
-  }
-
-  document.getElementById('editOverlay').addEventListener('click', function (e) {
-    if (e.target === this) closeEditModal();
+  return by;
+}
+function groupKey(adId) {
+  var a = D.ads[adId] || {};
+  if (S.group === 'adset') return a.as || ('?' + adId);
+  if (S.group === 'campaign') return a.cp || ('?' + adId);
+  return adId;
+}
+function rollup(by) {
+  var g = {};
+  Object.keys(by).forEach(function (id) {
+    var k = groupKey(id), x = g[k] || (g[k] = emptyM()), y = by[id];
+    Object.keys(y).forEach(function (f) { if (f !== 'ids') x[f] += y[f]; });
+    x.ids[id] = 1;
   });
+  return g;
+}
+function chatsOf(x) { return S.mode === 'acct' ? (x.msg || 0) : x.chat; }
+function derive(x) {
+  var ch = chatsOf(x);
+  x.ch = ch; x.cpc = S.mode === 'acct' ? div(x.spend, ch) : null; x.cpp = S.mode === 'acct' ? div(x.spend, x.phNew) : null;
+  x.conv = div(x.phNew, S.mode === 'acct' ? (ch || x.chat) : x.chat);
+  x.firm = x.sale + x.appt; x.cpa = S.mode === 'acct' ? div(x.spend, x.firm) : null;
+  return x;
+}
+function totals(g) { var t = emptyM(); Object.keys(g).forEach(function (k) { var y = g[k]; Object.keys(y).forEach(function (f) { if (f !== 'ids') t[f] += y[f]; }); }); return derive(t); }
 
-  // โหลดรายการล่าสุดอัตโนมัติเมื่อเปิดหน้า (ถ้าเชื่อมต่อแล้ว)
-  loadPreview();
+/* =========================== render =========================== */
+function render() {
+  renderControls();
+  document.querySelectorAll('#tabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === S.tab); });
+  var f = { overview: renderOverview, ads: renderAds, leads: renderLeads, crm: renderCRM, changes: renderChanges }[S.tab];
+  try { f(); } catch (e) { showErr(e.stack || e); }
+}
+
+function freshLine() {
+  var F = D.fresh, out = [];
+  function it(label, ms, staleMin) { var st = ms && (D.now - ms) / 60000 > staleMin; out.push('<span>' + label + ': <b class="' + (st ? 'stale' : '') + '">' + (ms ? tTH(ms) + ' (' + ago(ms) + ')' : '—') + '</b></span>'); }
+  it('ค่าแอดจาก Meta อัปเดต', F.dailyUpdated, 150);
+  it('สถานะแอดซิงก์', F.metaSynced, 150);
+  it('แชทจากแอดล่าสุด', F.lastReferral, 240);
+  it('เบอร์ล่าสุด (Tracker)', F.lastLead, 360);
+  it('ลูกค้าล่าสุดใน CRM', F.crmLast, 360);
+  var errs = (F.syncs || []).filter(function (s) { return s.ok === 'error' && D.now - s.t < 3 * 3600e3; });
+  if (errs.length) out.push('<span class="stale">ซิงก์ Meta มี error ' + errs.length + ' ครั้งใน 3 ชม. ล่าสุด (' + esc(errs[0].msg.split('→').pop().trim().slice(0, 60)) + ')</span>');
+  return '<div class="fresh">' + out.join('') + '</div>';
+}
+
+/* ---------- วันนี้ ---------- */
+function todayStrip() {
+  var tz = TH(), today = dayOf(D.now, tz), st = dayStart(today, tz), el = D.now - st;
+  var wk = st - 7 * 864e5;
+  function cnt(arr, get, a, b) { var n = 0; arr.forEach(function (x) { var t = get(x); if (t >= a && t < b) n++; }); return n; }
+  function uniqLeads(a, b, cond) { var s = {}; D.leads.forEach(function (L) { if (L.t >= a && L.t < b && cond(L)) s[L.p] = 1; }); return Object.keys(s).length; }
+  function fuCnt(a, b, cats) { var s = {}; D.followups.forEach(function (f) { if (f.t >= a && f.t < b && cats.indexOf(f.cat) >= 0) s[f.p] = 1; }); return Object.keys(s).length; }
+  function crmFb(a, b) { var n = 0; D.crmNew.forEach(function (c) { if (c.t >= a && c.t < b && c.src === 'Facebook') n++; }); return n; }
+  var cur = {
+    chat: cnt(D.chats, function (c) { return c[0] * 1000; }, st, D.now + 1),
+    ph: uniqLeads(st, D.now + 1, function (L) { return L.ad && !L.dup; }),
+    fb: crmFb(st, D.now + 1),
+    appt: fuCnt(st, D.now + 1, ['appt', 'visit']),
+    sale: fuCnt(st, D.now + 1, ['sale'])
+  };
+  var prev = {
+    chat: cnt(D.chats, function (c) { return c[0] * 1000; }, wk, wk + el),
+    ph: uniqLeads(wk, wk + el, function (L) { return L.ad && !L.dup; }),
+    fb: crmFb(wk, wk + el),
+    appt: fuCnt(wk, wk + el, ['appt', 'visit']),
+    sale: fuCnt(wk, wk + el, ['sale'])
+  };
+  function card(l, k, s) {
+    var d = cur[k] - prev[k], cls = d > 0 ? 'up' : d < 0 ? 'down' : '';
+    return '<div class="kpi"><div class="l">' + l + '</div><div class="v">' + n0(cur[k]) + '</div><div class="s">' + s +
+      ' · <span class="delta ' + cls + '">' + (d > 0 ? '+' : '') + d + '</span> เทียบสัปดาห์ก่อน (' + prev[k] + ')</div></div>';
+  }
+  return '<div class="card section"><h2>วันนี้ ' + dLabel(today) + ' <span class="hint">00:00 – ' + tTH(D.now, false) + ' เวลาไทย · เทียบช่วงเวลาเดียวกันเมื่อ 7 วันก่อน</span></h2><div class="today">' +
+    card('แชทจากแอด', 'chat', 'Tracker') + card('เบอร์ใหม่จากแอด', 'ph', 'ระบุ Ad ID ได้') + card('ลูกค้า FB เข้า CRM', 'fb', 'ทุกเบอร์จาก FB') +
+    card('นัด/จะมาดูรถ', 'appt', 'เซลล์บันทึกวันนี้') + card('ทำสัญญา/ซื้อ', 'sale', 'เซลล์บันทึกวันนี้') + '</div></div>';
+}
+
+/* ---------- ภาพรวม ---------- */
+function renderOverview() {
+  var by = aggAds(); Object.keys(by).forEach(function (k) { derive(by[k]); });
+  var T = totals(by);
+  var org = { all: 0, comment: 0, unknown: 0, backfill: 0 }, seenO = {};
+  D.leads.forEach(function (L) { if (L.ad || !inR(L.t) || seenO[L.p]) return; seenO[L.p] = 1; org.all++; org[L.kind] = (org[L.kind] || 0) + 1; });
+  var acct = S.mode === 'acct';
+  var fbAll = D.crmNew.filter(function (c) { return c.src === 'Facebook' && inR(c.t); }).length;
+  var k = '<div class="kpis">' +
+    kpi('ค่าแอด', acct ? baht(T.spend) : '—', acct ? 'วันบัญชี' : 'ดูได้ในโหมดวันบัญชี') +
+    kpi(acct ? 'แชท (Meta)' : 'แชท (Tracker)', n0(T.ch), acct ? 'Tracker: ' + n0(T.chat) : '') +
+    kpi('฿/แชท', baht(T.cpc), '') +
+    kpi('เบอร์ใหม่จากแอด', n0(T.phNew), 'ซ้ำ (ลูกค้าเดิม) ' + n0(T.phDup), 'hl') +
+    kpi('฿/เบอร์ใหม่ (รู้แอด)', baht(T.cpp), 'นับเฉพาะเบอร์ที่รู้ Ad ID') +
+    kpi('ลูกค้า FB ใหม่ใน CRM', n0(fbAll), acct ? '฿/คน ' + baht(div(T.spend, fbAll)) + ' (รวมที่ไม่รู้แอด)' : 'รวมที่ไม่รู้แอด', 'hl') +
+    kpi('แชท → เบอร์', pct(T.conv), '') +
+    kpi('นัด/เข้าพบ', n0(T.appt), 'จะมาดูรถ ' + n0(T.visit), 'good') +
+    kpi('ทำสัญญา/ซื้อ', n0(T.sale), 'จากเบอร์ในช่วงนี้', 'good') +
+    kpi('฿/นัดขึ้นไป', baht(T.cpa), 'นัด + สัญญา') +
+    kpi('ยังไม่ติดตาม', n0(T.none), 'ไม่รับสาย ' + n0(T.noans)) +
+    kpi('เบอร์ไม่ทราบแอด', n0(org.all), 'คอมเมนต์ ' + n0(org.comment) + ' · ไม่พบแอด ' + n0(org.unknown)) + '</div>';
+  var html = freshLine() + todayStrip() +
+    '<div class="card section"><h2>ช่วงที่เลือก <span class="hint">เบอร์/นัด/สัญญา = เบอร์ที่ได้ในช่วงนี้ และผลติดตามของเบอร์นั้นใน CRM ถึงปัจจุบัน</span></h2>' + k + '</div>' +
+    '<div class="two section"><div class="card"><h2>ข้อสังเกตอัตโนมัติ <span class="hint">ระบุด้วย ID ทั้งหมด</span></h2><div class="alerts">' + alerts(by, T, org) + '</div></div>' +
+    '<div class="card"><h2>แนวโน้มรายวัน <span class="hint">' + (acct ? 'วันบัญชี' : 'วันไทย') + '</span></h2><div class="legend">' +
+    (acct ? '<span><i style="background:var(--c-spend)"></i>ค่าแอด (฿)</span>' : '') +
+    '<span><i style="background:var(--c-chat)"></i>แชท</span><span><i style="background:var(--c-phone)"></i>เบอร์ใหม่</span><span><i style="background:var(--c-appt)"></i>นัด/มาดู/สัญญา (วันที่เซลล์บันทึก)</span></div><div class="chartbox"><canvas id="trend"></canvas></div></div></div>' +
+    '<div class="card section"><h2>แอดที่ใช้เงินมากสุด 12 ตัว <span class="hint">คลิก ID เพื่อดูรายละเอียด · ดูทั้งหมดที่แท็บ "ราย Ad ID"</span></h2>' + adsTable(by, 12) + '</div>';
+  $('main').innerHTML = html;
+  drawTrend();
+}
+function kpi(l, v, s, cls) { return '<div class="kpi ' + (cls || '') + '"><div class="l">' + l + '</div><div class="v">' + v + '</div><div class="s">' + (s || '&nbsp;') + '</div></div>'; }
+
+function alerts(by, T, org) {
+  var A = [], acct = S.mode === 'acct';
+  function add(kind, html) { A.push([kind, html]); }
+  var ids = Object.keys(by);
+  var liveIds = ids.filter(function (id) { return isLive((D.ads[id] || {}).eff); });
+  // แหล่งข้อมูล
+  var F = D.fresh;
+  if (F.dailyUpdated && D.now - F.dailyUpdated > 3 * 3600e3) add('warn', 'ค่าแอดจาก Meta ไม่อัปเดตมา ' + ago(F.dailyUpdated) + ' ตัวเลขค่าแอดล่าสุดอาจยังไม่ครบ');
+  if (acct && S.to === dayOf(D.now, ACCT())) add('info', 'วันบัญชี ' + dLabel(S.to) + ' ยังไม่จบ (จบ 15:00 เวลาไทย) ค่าแอดและผลของวันนี้ยังเพิ่มได้อีก');
+  if (acct) {
+    liveIds.filter(function (id) { var x = by[id]; return x.spend >= 600 && x.phNew === 0; }).sort(function (a, b) { return by[b].spend - by[a].spend; }).slice(0, 6)
+      .forEach(function (id) { var x = by[id]; add('bad', idLink(id) + ' ใช้ ' + baht(x.spend) + ' ได้ ' + n0(x.ch) + ' แชท แต่ <b>0 เบอร์ใหม่</b>' + adCtx(id)); });
+    liveIds.filter(function (id) { var x = by[id]; return x.spend >= 300 && x.cpc > 90 && x.phNew > 0; }).sort(function (a, b) { return by[b].cpc - by[a].cpc; }).slice(0, 4)
+      .forEach(function (id) { var x = by[id]; add('warn', idLink(id) + ' แชทแพง ' + baht(x.cpc) + '/แชท (ใช้ ' + baht(x.spend) + ')' + adCtx(id)); });
+    liveIds.filter(function (id) { var x = by[id]; return x.phNew >= 2 && x.cpp > 450; }).sort(function (a, b) { return by[b].cpp - by[a].cpp; }).slice(0, 3)
+      .forEach(function (id) { var x = by[id]; add('warn', idLink(id) + ' ต้นทุนต่อเบอร์สูง ' + baht(x.cpp) + ' (' + x.phNew + ' เบอร์)' + adCtx(id)); });
+    liveIds.filter(function (id) { return by[id].phNew >= 3 && by[id].cpp; }).sort(function (a, b) { return by[a].cpp - by[b].cpp; }).slice(0, 3)
+      .forEach(function (id) { var x = by[id]; add('good', idLink(id) + ' ต้นทุนต่อเบอร์ดีสุด ' + baht(x.cpp) + ' · ' + x.phNew + ' เบอร์ · ' + baht(x.cpc) + '/แชท' + adCtx(id)); });
+  }
+  ids.filter(function (id) { return by[id].sale + by[id].appt > 0; }).sort(function (a, b) { return (by[b].sale * 3 + by[b].appt) - (by[a].sale * 3 + by[a].appt); }).slice(0, 5)
+    .forEach(function (id) { var x = by[id]; add('good', idLink(id) + ' ได้ ' + (x.sale ? '<b>' + x.sale + ' สัญญา/ซื้อ</b> ' : '') + (x.appt ? x.appt + ' นัด ' : '') + 'จาก ' + x.phNew + ' เบอร์ใหม่' + adCtx(id)); });
+  // สถานะผิดปกติของแอดที่เปิดอยู่
+  Object.keys(D.ads).forEach(function (id) { var a = D.ads[id]; if (/PENDING_REVIEW|WITH_ISSUES|DISAPPROVED/.test(a.eff) && a.st === 'ACTIVE') add(/PENDING/.test(a.eff) ? 'warn' : 'bad', idLink(id) + ' สถานะ ' + stBadge(a.eff) + ' (ad set ' + idLink(a.as, 'adset') + ') แอดยังไม่วิ่งจนกว่าจะผ่าน'); });
+  // ad set ชื่อซ้ำที่เปิดอยู่
+  Object.keys(IDX.dupNames).forEach(function (n) {
+    if (!/[A-Za-z0-9ก-๙]{3,}/.test(n)) return;
+    var live = IDX.dupNames[n].filter(function (id) { return D.adsets[id].eff === 'ACTIVE'; });
+    if (live.length > 1) add('info', 'ad set ที่เปิดอยู่ ' + live.length + ' ชุดใช้ชื่อเดียวกัน "' + esc(n) + '": ' + live.map(function (i) { return idLink(i, 'adset'); }).join(', ') + ' — ดูด้วย ID เสมอ');
+  });
+  // การติดตาม
+  var stale = D.leads.filter(function (L) { return L.ad && !L.dup && inR(L.t) && (!L.crm || L.crm.cat === 'none') && D.now - L.t > 24 * 3600e3; }).length;
+  if (stale) add('warn', 'เบอร์ใหม่จากแอด <b>' + stale + '</b> เบอร์ ได้มาเกิน 24 ชม. แล้วยังไม่มีบันทึกการติดตามใน CRM (ดูรายชื่อที่แท็บ "เบอร์ + ผลติดตาม" → ยังไม่ติดตาม)');
+  var allPh = T.ph + org.all; if (allPh >= 10 && org.all / allPh > 0.25) add('info', 'เบอร์ ' + pct(org.all / allPh) + ' ในช่วงนี้ไม่รู้ว่ามาจากแอดไหน (คอมเมนต์โพสต์/ไม่พบแอด/คีย์เอง)');
+  var ch24 = D.changes.filter(function (c) { return D.now - c.t < 24 * 3600e3 && c.by && c.by !== 'Meta'; });
+  if (ch24.length) add('info', 'มีการแก้แอด ' + ch24.length + ' รายการใน 24 ชม. ล่าสุด (ดูแท็บ "การแก้แอด") — ผลหลังแก้มักต้องรอ 1–3 วัน');
+  if (!A.length) add('info', 'ไม่มีอะไรผิดปกติในช่วงนี้');
+  var order = { bad: 0, warn: 1, good: 2, info: 3 };
+  A.sort(function (a, b) { return order[a[0]] - order[b[0]]; });
+  var ic = { bad: '!', warn: '!', good: '✓', info: 'i' };
+  return A.map(function (a) { return '<div class="alert ' + a[0] + '"><span class="ic">' + ic[a[0]] + '</span><div>' + a[1] + '</div></div>'; }).join('');
+}
+function adCtx(id) { var a = D.ads[id]; if (!a) return ''; return ' <span class="muted small">· ad set ' + esc(a.as || '—') + '</span>'; }
+
+var trendChart = null;
+function drawTrend() {
+  if (typeof Chart === 'undefined') return;
+  var acct = S.mode === 'acct', tz = tzOfMode();
+  var to = S.to, from = S.from; var ds = daysBetween(from, to); if (ds.length < 10) { from = addDays(to, -13); ds = daysBetween(from, to); }
+  var ix = {}; ds.forEach(function (d, i) { ix[d] = i; });
+  var sp = ds.map(function () { return 0; }), ch = sp.slice(), ph = sp.slice(), ap = sp.slice();
+  if (acct) D.daily.forEach(function (d) { var i = ix[d[0]]; if (i != null) { sp[i] += d[2]; ch[i] += d[5]; } });
+  else D.chats.forEach(function (c) { var i = ix[dayOf(c[0] * 1000, tz)]; if (i != null) ch[i]++; });
+  var seen = {}; D.leads.forEach(function (L) { if (!L.ad || L.dup) return; var d = dayOf(L.t, tz), i = ix[d]; if (i == null || seen[d + L.p]) return; seen[d + L.p] = 1; ph[i]++; });
+  var seenF = {}; D.followups.forEach(function (f) { if (['appt', 'visit', 'sale'].indexOf(f.cat) < 0) return; var d = dayOf(f.t, tz), i = ix[d]; if (i == null || seenF[d + f.p]) return; seenF[d + f.p] = 1; ap[i]++; });
+  var css = getComputedStyle(document.documentElement);
+  var sets = [];
+  if (acct) sets.push({ type: 'bar', label: 'ค่าแอด', data: sp.map(function (v) { return Math.round(v); }), backgroundColor: css.getPropertyValue('--c-spend') + '66', borderRadius: 3, yAxisID: 'y1', order: 3 });
+  sets.push({ type: 'line', label: 'แชท', data: ch, borderColor: css.getPropertyValue('--c-chat'), backgroundColor: css.getPropertyValue('--c-chat'), tension: .25, pointRadius: 2, yAxisID: 'y', order: 1 });
+  sets.push({ type: 'line', label: 'เบอร์ใหม่', data: ph, borderColor: css.getPropertyValue('--c-phone'), backgroundColor: css.getPropertyValue('--c-phone'), tension: .25, pointRadius: 2, borderWidth: 2.5, yAxisID: 'y', order: 0 });
+  sets.push({ type: 'line', label: 'นัด/มาดู/สัญญา', data: ap, borderColor: css.getPropertyValue('--c-appt'), backgroundColor: css.getPropertyValue('--c-appt'), borderDash: [4, 3], tension: .25, pointRadius: 2, yAxisID: 'y', order: 0 });
+  if (trendChart) trendChart.destroy();
+  var el = $('trend'); if (!el) return;
+  trendChart = new Chart(el, {
+    data: { labels: ds.map(dLabel), datasets: sets },
+    options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (c) { return c.dataset.label + ': ' + (c.dataset.yAxisID === 'y1' ? '฿' : '') + Number(c.raw).toLocaleString(); } } } },
+      scales: { y: { beginAtZero: true, grid: { color: '#eef0ed' }, ticks: { precision: 0 } }, y1: { display: acct, position: 'right', beginAtZero: true, grid: { display: false }, ticks: { callback: function (v) { return '฿' + v.toLocaleString(); } } }, x: { grid: { display: false } } } }
+  });
+}
+
+/* ---------- ตารางราย ID ---------- */
+function renderAds() {
+  var by = aggAds();
+  var html = '<div class="toolbar"><div class="seg" id="grp">' +
+    [['ad', 'ราย Ad ID'], ['adset', 'ราย Ad set ID'], ['campaign', 'ราย Campaign ID']].map(function (g) { return '<button data-g="' + g[0] + '" class="' + (S.group === g[0] ? 'on' : '') + '">' + g[1] + '</button>'; }).join('') +
+    '</div><label class="small"><input type="checkbox" id="onlyAct"' + (S.onlyActive ? ' checked' : '') + '> เฉพาะที่เปิดอยู่</label>' +
+    '<input type="search" id="adQ" placeholder="ค้นหา ID / Post ID / ชื่อ" value="' + esc(S.q) + '"></div>' +
+    adsTable(by, 0) +
+    '<div class="note">' + (S.mode === 'acct' ? 'แชท = ตัวเลขของ Meta (เริ่มแชท) · ' : 'โหมดเวลาไทยไม่มีค่าแอด (Meta ให้ค่าแอดเป็นวันบัญชี) · แชทนับจาก Tracker · ') +
+    'เบอร์นับไม่ซ้ำต่อแอด · ผลติดตาม (นัด/สัญญา/ไม่รับสาย/ยังไม่ติดตาม) คือผลของเบอร์ที่ได้ในช่วงนี้ ถึงปัจจุบัน · แอดที่เป็นแบบเก็บ lead อาจมีแชท Meta = 0</div>';
+  $('main').innerHTML = html;
+}
+function adsTable(by, limit) {
+  var g = S.group === 'ad' || limit ? by : rollup(by), grp = limit ? 'ad' : S.group;
+  var keys = Object.keys(g);
+  keys.forEach(function (k) { derive(g[k]); });
+  if (!limit) {
+    if (S.onlyActive) keys = keys.filter(function (k) { return grp === 'ad' ? isLive((D.ads[k] || {}).eff) : grp === 'adset' ? (D.adsets[k] || {}).eff === 'ACTIVE' : (D.camps[k] || {}).st === 'ACTIVE'; });
+    // เพิ่มแอดที่เปิดอยู่แต่ไม่มีตัวเลข
+    if (S.onlyActive && grp === 'ad') Object.keys(D.ads).forEach(function (id) { if (isLive(D.ads[id].eff) && !g[id]) { g[id] = derive(emptyM()); keys.push(id); } });
+    if (S.q) { var q = S.q.toLowerCase(); keys = keys.filter(function (k) { return searchText(k, grp, g[k]).indexOf(q) >= 0; }); }
+  }
+  var sk = S.sort.k, dir = S.sort.dir;
+  keys.sort(function (a, b) { var x = g[a][sk], y = g[b][sk]; x = x == null ? -1e15 : x; y = y == null ? -1e15 : y; return (y - x) * -dir || (g[b].spend - g[a].spend); });
+  if (limit) keys = keys.slice(0, limit);
+  var acct = S.mode === 'acct';
+  var cols = [
+    ['spend', 'ค่าแอด', function (x) { return acct ? baht(x.spend) : '—'; }],
+    ['ch', acct ? 'แชท (Meta)' : 'แชท', function (x) { return n0(x.ch); }],
+    ['cpc', '฿/แชท', function (x) { return cls(x.cpc, 55, 90) + baht(x.cpc) + '</span>'; }],
+    ['phNew', 'เบอร์ใหม่', function (x) { return '<b>' + n0(x.phNew) + '</b>'; }],
+    ['phDup', 'ซ้ำ', function (x) { return n0(x.phDup); }],
+    ['cpp', '฿/เบอร์', function (x) { return cls(x.cpp, 250, 400) + baht(x.cpp) + '</span>'; }],
+    ['conv', 'แชท→เบอร์', function (x) { return pct(x.conv); }],
+    ['appt', 'นัด', function (x) { return x.appt ? '<span class="num-good">' + x.appt + '</span>' : '0'; }],
+    ['visit', 'มาดูรถ', function (x) { return n0(x.visit); }],
+    ['sale', 'สัญญา', function (x) { return x.sale ? '<span class="num-good">' + x.sale + '</span>' : '0'; }],
+    ['cpa', '฿/นัด+', function (x) { return baht(x.cpa); }],
+    ['info', 'ขอรายละเอียด', function (x) { return n0(x.info); }],
+    ['think', 'พิจารณา', function (x) { return n0(x.think); }],
+    ['noans', 'ไม่รับสาย', function (x) { return n0(x.noans); }],
+    ['none', 'ยังไม่ติดตาม', function (x) { return x.none ? '<span class="num-warn">' + x.none + '</span>' : '0'; }]
+  ];
+  var head = idHead(grp);
+  var h = '<div class="tblwrap"><table class="t" id="adsT"><thead><tr>' + head.map(function (c) { return '<th class="l' + (c[2] ? ' sticky' : '') + '">' + c[0] + '</th>'; }).join('') +
+    cols.map(function (c) { return '<th data-sort="' + c[0] + '">' + c[1] + (S.sort.k === c[0] ? (S.sort.dir < 0 ? ' ↓' : ' ↑') : '') + '</th>'; }).join('') + '</tr></thead><tbody>';
+  keys.forEach(function (k) { h += '<tr>' + idCells(k, grp, g[k]) + cols.map(function (c) { return '<td>' + c[2](g[k]) + '</td>'; }).join('') + '</tr>'; });
+  if (!keys.length) h += '<tr><td class="l muted" colspan="30">ไม่มีข้อมูลในช่วงนี้</td></tr>';
+  var T = totals(limit ? by : g);
+  h += '</tbody><tfoot><tr><td class="l sticky">รวม ' + keys.length + (limit ? ' (ทั้งหมด ' + Object.keys(by).length + ')' : '') + '</td>' + head.slice(1).map(function () { return '<td></td>'; }).join('') +
+    cols.map(function (c) { return '<td>' + c[2](T) + '</td>'; }).join('') + '</tr></tfoot></table></div>';
+  return h;
+}
+function cls(v, good, bad) { if (v == null) return '<span>'; return v <= good ? '<span class="num-good">' : v > bad ? '<span class="num-bad">' : '<span>'; }
+function idHead(grp) {
+  if (grp === 'ad') return [['Ad ID', 0, 1], ['สถานะ'], ['Ad set ID'], ['Post ID'], ['ชื่อแอด (อาจซ้ำ)']];
+  if (grp === 'adset') return [['Ad set ID', 0, 1], ['สถานะ'], ['งบ/วัน'], ['Campaign ID'], ['แอด'], ['ชื่อ ad set (อาจซ้ำ)']];
+  return [['Campaign ID', 0, 1], ['สถานะ'], ['เป้าหมาย'], ['แอด'], ['ชื่อแคมเปญ (อาจซ้ำ)']];
+}
+function idCells(k, grp, x) {
+  if (k.charAt(0) === '?') return '<td class="l sticky"><span class="muted">ไม่ทราบ</span> ' + idLink(k.slice(1)) + '</td>' + idHead(grp).slice(1).map(function () { return '<td></td>'; }).join('');
+  if (grp === 'ad') {
+    var a = D.ads[k] || {};
+    return '<td class="l sticky">' + idLink(k) + '</td><td class="l">' + stBadge(a.eff) + '</td><td class="l">' + idLink(a.as, 'adset') + '</td><td class="l">' + postLink(a.post) + '</td><td class="l"><span class="nm" title="' + esc(a.n) + '">' + esc(a.n || '') + '</span></td>';
+  }
+  if (grp === 'adset') {
+    var s = D.adsets[k] || {}, dup = IDX.dupNames[(s.n || '').trim()] && IDX.dupNames[(s.n || '').trim()].length > 1;
+    return '<td class="l sticky">' + idLink(k, 'adset') + '</td><td class="l">' + stBadge(s.eff) + '</td><td>' + (s.b ? baht(s.b) : '<span class="muted">CBO</span>') + '</td><td class="l">' + idLink(s.cp, 'campaign') + '</td><td class="l small">' + adList(x.ids) + '</td><td class="l"><span class="nm" title="' + esc(s.n) + '">' + esc(s.n || '') + '</span>' + (dup ? ' <span class="b y">ชื่อซ้ำ</span>' : '') + '</td>';
+  }
+  var c = D.camps[k] || {};
+  return '<td class="l sticky">' + idLink(k, 'campaign') + '</td><td class="l">' + stBadge(c.st) + '</td><td class="l small">' + esc((c.obj || '').replace('OUTCOME_', '')) + '</td><td class="l small">' + Object.keys(x.ids).length + ' แอด</td><td class="l"><span class="nm" title="' + esc(c.n) + '">' + esc(c.n || '') + '</span></td>';
+}
+function adList(ids) { var a = Object.keys(ids); return a.slice(0, 3).map(function (i) { return idLink(i); }).join('<br>') + (a.length > 3 ? '<br><span class="muted">+' + (a.length - 3) + '</span>' : ''); }
+function postLink(p) { return p ? '<a class="idp" href="https://www.facebook.com/' + encodeURIComponent(p) + '" target="_blank" rel="noopener">' + esc(p) + '</a>' : '<span class="muted">—</span>'; }
+function searchText(k, grp, x) {
+  var parts = [k];
+  if (grp === 'ad') { var a = D.ads[k] || {}; parts.push(a.n, a.as, a.post, a.cp); }
+  else if (grp === 'adset') { var s = D.adsets[k] || {}; parts.push(s.n, s.cp); parts = parts.concat(Object.keys(x.ids)); }
+  else { var c = D.camps[k] || {}; parts.push(c.n); parts = parts.concat(Object.keys(x.ids)); }
+  return parts.join(' ').toLowerCase();
+}
+
+/* ---------- เบอร์ + ผลติดตาม ---------- */
+function renderLeads() {
+  var list = D.leads.filter(function (L) { return inR(L.t); });
+  var kinds = [['ad', 'จากแอด (มี Ad ID)'], ['comment', 'คอมเมนต์โพสต์'], ['unknown', 'ไม่พบแอด'], ['backfill', 'เติมจาก CRM'], ['all', 'ทั้งหมด']];
+  var kc = {}; list.forEach(function (L) { kc[L.kind] = (kc[L.kind] || 0) + 1; }); kc.all = list.length;
+  var base = list.filter(function (L) { return S.leadKind === 'all' || L.kind === S.leadKind; });
+  var cc = { all: base.length }; base.forEach(function (L) { var c = L.crm ? L.crm.cat : 'none'; cc[c] = (cc[c] || 0) + 1; });
+  var rows = base.filter(function (L) { return S.leadCat === 'all' || (L.crm ? L.crm.cat : 'none') === S.leadCat; });
+  if (S.leadQ) { var q = S.leadQ.toLowerCase().replace(/-/g, ''); rows = rows.filter(function (L) { return ('0' + L.p + ' ' + L.name + ' ' + L.ad + ' ' + (L.crm ? L.crm.cname + ' ' + L.crm.prov + ' ' + (L.crm.last ? L.crm.last.note + ' ' + L.crm.last.by : '') : '')).toLowerCase().indexOf(q) >= 0; }); }
+  rows = rows.slice().sort(function (a, b) { return b.t - a.t; });
+  var h = '<div class="chips" id="kindChips">' + kinds.map(function (k) { return '<button data-kind="' + k[0] + '" class="' + (S.leadKind === k[0] ? 'on' : '') + '">' + k[1] + ' (' + (kc[k[0]] || 0) + ')</button>'; }).join('') + '</div>' +
+    '<div class="chips" id="catChips"><button data-cat="all" class="' + (S.leadCat === 'all' ? 'on' : '') + '">ทุกผล (' + cc.all + ')</button>' +
+    CAT_ORDER.map(function (c) { return '<button data-cat="' + c + '" class="' + (S.leadCat === c ? 'on' : '') + '">' + CAT[c].t + ' (' + (cc[c] || 0) + ')</button>'; }).join('') + '</div>' +
+    '<div class="toolbar"><input type="search" id="leadQ" placeholder="ค้นหาเบอร์ / ชื่อ / Ad ID / โน้ตเซลล์" value="' + esc(S.leadQ) + '"><span class="muted small">' + rows.length + ' รายการ</span></div>' +
+    leadsTable(rows);
+  $('main').innerHTML = h;
+}
+function leadsTable(rows, compact) {
+  var h = '<div class="tblwrap"><table class="t"><thead><tr><th class="l">เวลา (ไทย)</th><th class="l">เบอร์</th><th class="l">ชื่อ</th>' + (compact ? '' : '<th class="l">Ad ID</th>') +
+    '<th class="l">ลูกค้า</th><th class="l">สถานะ CRM</th><th class="l">ผลติดตาม</th><th class="l">โน้ตล่าสุดของเซลล์</th><th class="l">จังหวัด</th></tr></thead><tbody>';
+  rows.slice(0, 600).forEach(function (L) {
+    var c = L.crm;
+    h += '<tr><td class="l">' + tTH(L.t) + '</td><td class="l idp">' + phoneFmt(L.p) + '</td><td class="l"><span class="nm">' + esc(L.name) + '</span></td>' +
+      (compact ? '' : '<td class="l">' + (L.ad ? idLink(L.ad) : '<span class="muted small">' + esc(L.kind === 'comment' ? 'คอมเมนต์โพสต์' : L.kind === 'backfill' ? 'เติมจาก CRM' : 'ไม่พบแอด') + '</span>') + '</td>') +
+      '<td class="l">' + (L.dup ? '<span class="b n">ลูกค้าเดิม</span>' : '<span class="b i">ใหม่</span>') + '</td>' +
+      '<td class="l small">' + esc(c ? c.type : 'ไม่พบใน CRM') + '</td><td class="l">' + catBadge(c ? c.cat : 'none') + (c && c.noans > 1 ? ' <span class="muted small">โทรไม่ติด ' + c.noans + ' ครั้ง</span>' : '') + '</td>' +
+      '<td class="l wrap small">' + (c && c.last ? esc(c.last.note) + ' <span class="muted">— ' + esc(c.last.by) + ', ' + tTH(c.last.t) + '</span>' : '<span class="muted">—</span>') + '</td>' +
+      '<td class="l small">' + esc(c ? [c.dist, c.prov].filter(Boolean).join(', ') : '') + '</td></tr>';
+  });
+  if (!rows.length) h += '<tr><td class="l muted" colspan="9">ไม่มีเบอร์ในช่วงนี้</td></tr>';
+  return h + '</tbody></table></div>' + (rows.length > 600 ? '<div class="note">แสดง 600 รายการแรก</div>' : '');
+}
+
+/* ---------- CRM: นัด & ยอด ---------- */
+function srcLabel(src, ad) { if (src === 'Facebook') return ad ? 'Facebook (รู้ Ad ID)' : 'Facebook (ไม่รู้แอด)'; return src || 'ไม่ระบุ'; }
+function renderCRM() {
+  // ก. กิจกรรมของเซลล์ในช่วง
+  var fu = D.followups.filter(function (f) { return inR(f.t); });
+  var best = {}; fu.forEach(function (f) { var b = best[f.p]; if (!b || rank(f.cat) > rank(b.cat)) best[f.p] = f; });
+  var people = Object.keys(best).map(function (p) { return best[p]; });
+  var cc = {}; people.forEach(function (f) { cc[f.cat] = (cc[f.cat] || 0) + 1; });
+  var bySrc = {};
+  people.forEach(function (f) { var s = srcLabel(f.src, f.ad); var x = bySrc[s] || (bySrc[s] = { sale: 0, appt: 0, visit: 0, all: 0 }); x.all++; if (x[f.cat] != null) x[f.cat]++; });
+  // ข. ลูกค้าใหม่เข้า CRM ตามช่องทาง
+  var nw = D.crmNew.filter(function (c) { return inR(c.t); });
+  var ns = {};
+  nw.forEach(function (c) { var s = srcLabel(c.src, c.ad); var x = ns[s] || (ns[s] = { n: 0, sale: 0, appt: 0, visit: 0, noans: 0, none: 0 }); x.n++; if (x[c.o.cat] != null) x[c.o.cat]++; });
+
+  var key = ['sale', 'appt', 'visit'];
+  var list = fu.filter(function (f) { return S.fuCat === 'all' ? true : S.fuCat === 'key' ? key.indexOf(f.cat) >= 0 : f.cat === S.fuCat; });
+  if (S.fuQ) { var q = S.fuQ.toLowerCase().replace(/-/g, ''); list = list.filter(function (f) { return ('0' + f.p + ' ' + f.name + ' ' + f.note + ' ' + f.by + ' ' + f.ad + ' ' + f.src).toLowerCase().indexOf(q) >= 0; }); }
+  list = list.slice().sort(function (a, b) { return b.t - a.t; });
+
+  var h = '<div class="card section"><h2>ผลการติดตามของเซลล์ในช่วงนี้ <span class="hint">นับคนไม่ซ้ำ ใช้ผลที่ดีที่สุดของแต่ละคนในช่วง · ทุกช่องทาง</span></h2><div class="kpis">' +
+    kpi('ทำสัญญา/ซื้อ', n0(cc.sale || 0), '', 'good') + kpi('นัด/เข้าพบ', n0(cc.appt || 0), '', 'good') + kpi('จะมาดูรถ', n0(cc.visit || 0), '', 'hl') +
+    kpi('ขอรายละเอียด', n0(cc.info || 0), '') + kpi('พิจารณา', n0(cc.think || 0), '') + kpi('ไม่รับสาย', n0(cc.noans || 0), '') + kpi('ไม่สนใจ', n0(cc.no || 0), '') + kpi('ติดตามทั้งหมด', n0(people.length), 'คน') + '</div>' +
+    '<div class="two" style="margin-top:12px"><div>' + srcTable('กิจกรรมแยกตามช่องทาง', bySrc, [['all', 'ติดตาม'], ['sale', 'สัญญา'], ['appt', 'นัด'], ['visit', 'มาดูรถ']]) + '</div><div>' +
+    srcTable('ลูกค้าใหม่เข้า CRM ในช่วงนี้ และผลถึงปัจจุบัน', ns, [['n', 'ลูกค้าใหม่'], ['sale', 'สัญญา'], ['appt', 'นัด'], ['visit', 'มาดูรถ'], ['noans', 'ไม่รับสาย'], ['none', 'ยังไม่ติดตาม']]) + '</div></div></div>' +
+    '<div class="card"><h2>รายการติดตาม <span class="hint">คลิก Ad ID เพื่อดูแอด · "Facebook (ไม่รู้แอด)" = เซลล์คีย์เองหรือมาจากคอมเมนต์ ควรใส่ชื่อโพสต์ในช่อง lead_source_detail</span></h2>' +
+    '<div class="chips" id="fuChips"><button data-fu="key" class="' + (S.fuCat === 'key' ? 'on' : '') + '">สัญญา + นัด + มาดูรถ</button><button data-fu="all" class="' + (S.fuCat === 'all' ? 'on' : '') + '">ทั้งหมด (' + fu.length + ')</button>' +
+    CAT_ORDER.filter(function (c) { return c !== 'none'; }).map(function (c) { var n = fu.filter(function (f) { return f.cat === c; }).length; return '<button data-fu="' + c + '" class="' + (S.fuCat === c ? 'on' : '') + '">' + CAT[c].t + ' (' + n + ')</button>'; }).join('') + '</div>' +
+    '<div class="toolbar"><input type="search" id="fuQ" placeholder="ค้นหาเบอร์ / ชื่อ / โน้ต / เซลล์ / Ad ID" value="' + esc(S.fuQ) + '"><span class="muted small">' + list.length + ' รายการ</span></div>' +
+    '<div class="tblwrap"><table class="t"><thead><tr><th class="l">เวลาบันทึก</th><th class="l">ผล</th><th class="l">ลูกค้า</th><th class="l">เบอร์</th><th class="l">ช่องทาง</th><th class="l">Ad ID</th><th class="l">สถานะ CRM</th><th class="l">ประเภท</th><th class="l">โน้ตของเซลล์</th><th class="l">เซลล์</th></tr></thead><tbody>' +
+    list.slice(0, 500).map(function (f) {
+      return '<tr><td class="l">' + tTH(f.t) + '</td><td class="l">' + catBadge(f.cat) + '</td><td class="l"><span class="nm">' + esc(f.name) + '</span></td><td class="l idp">' + phoneFmt(f.p) + '</td><td class="l small">' + esc(f.src || '—') +
+        '</td><td class="l">' + (f.ad ? idLink(f.ad) : '<span class="muted">—</span>') + '</td><td class="l small">' + esc(f.type) + '</td><td class="l small">' + esc(f.ft) + '</td><td class="l wrap small">' + esc(f.note) + (f.next ? ' <span class="muted">(ติดตามต่อ ' + esc(f.next) + ')</span>' : '') + '</td><td class="l small">' + esc(f.by) + '</td></tr>';
+    }).join('') + (list.length ? '' : '<tr><td class="l muted" colspan="10">ไม่มีรายการ</td></tr>') + '</tbody></table></div></div>';
+  $('main').innerHTML = h;
+}
+function rank(c) { return { sale: 7, appt: 6, visit: 5, info: 4, think: 3, noans: 2, other: 1, no: 0 }[c] || 0; }
+function srcTable(title, obj, cols) {
+  var keys = Object.keys(obj).sort(function (a, b) { return obj[b][cols[0][0]] - obj[a][cols[0][0]]; });
+  return '<div class="small" style="font-weight:600;margin-bottom:6px">' + title + '</div><div class="tblwrap"><table class="t"><thead><tr><th class="l">ช่องทาง</th>' + cols.map(function (c) { return '<th>' + c[1] + '</th>'; }).join('') + '</tr></thead><tbody>' +
+    keys.map(function (k) { return '<tr><td class="l">' + esc(k) + '</td>' + cols.map(function (c) { var v = obj[k][c[0]] || 0; return '<td>' + (v && (c[0] === 'sale' || c[0] === 'appt') ? '<span class="num-good">' + v + '</span>' : v) + '</td>'; }).join('') + '</tr>'; }).join('') +
+    (keys.length ? '' : '<tr><td class="l muted" colspan="9">ไม่มีข้อมูล</td></tr>') + '</tbody></table></div>';
+}
+
+/* ---------- การแก้แอด ---------- */
+function renderChanges() {
+  var list = D.changes.filter(function (c) { return inR(c.t) || S.preset.indexOf('0') >= 0 && D.now - c.t < 48 * 3600e3; });
+  if (S.chHuman) list = list.filter(function (c) { return c.by && c.by !== 'Meta' || c.src === 'snapshot'; });
+  if (S.chQ) { var q = S.chQ.toLowerCase(); list = list.filter(function (c) { return (c.id + ' ' + c.as + ' ' + c.cp + ' ' + c.name + ' ' + c.what + ' ' + c.b + ' ' + c.a).toLowerCase().indexOf(q) >= 0; }); }
+  var h = '<div class="toolbar"><input type="search" id="chQ" placeholder="ค้นหา ID / สิ่งที่เปลี่ยน" value="' + esc(S.chQ) + '"><label class="small"><input type="checkbox" id="chHuman"' + (S.chHuman ? ' checked' : '') + '> เฉพาะที่คนแก้ (ไม่รวมระบบ Meta)</label><span class="muted small">' + list.length + ' รายการ · ย้อนหลังสูงสุด 14 วัน</span></div>' +
+    '<div class="tblwrap"><table class="t"><thead><tr><th class="l">เวลา (ไทย)</th><th class="l">ระดับ</th><th class="l">ID</th><th class="l">Ad set ID</th><th class="l">สิ่งที่เปลี่ยน</th><th class="l">ก่อน</th><th class="l">หลัง</th><th class="l">ผู้แก้</th></tr></thead><tbody>' +
+    list.slice(0, 600).map(function (c) {
+      var kind = c.lv === 'ad' ? 'ad' : c.lv === 'ad set' || c.lv === 'adset' ? 'adset' : 'campaign';
+      return '<tr><td class="l">' + tTH(c.t) + '</td><td class="l small">' + esc(c.lv) + '</td><td class="l">' + idLink(c.id, kind) + '</td><td class="l">' + (kind === 'ad' ? idLink(c.as, 'adset') : '') + '</td><td class="l small">' + esc(c.what) +
+        '</td><td class="l wrap small muted">' + esc(c.b) + '</td><td class="l wrap small">' + esc(c.a) + '</td><td class="l small">' + esc(c.by || (c.src === 'snapshot' ? 'ตรวจพบจากการซิงก์' : '')) + '</td></tr>';
+    }).join('') + (list.length ? '' : '<tr><td class="l muted" colspan="8">ไม่มีการแก้ในช่วงนี้</td></tr>') + '</tbody></table></div>';
+  $('main').innerHTML = h;
+}
+
+/* ---------- รายละเอียด 1 ID ---------- */
+function openDetail(kind, id) {
+  var by = aggAds(), adIds;
+  if (kind === 'ad') adIds = [id];
+  else adIds = Object.keys(D.ads).filter(function (a) { return kind === 'adset' ? D.ads[a].as === id : D.ads[a].cp === id; });
+  var m = emptyM(); adIds.forEach(function (a) { var y = by[a]; if (y) Object.keys(y).forEach(function (f) { if (f !== 'ids') m[f] += y[f]; }); }); derive(m);
+  var a = kind === 'ad' ? (D.ads[id] || {}) : {}, s = D.adsets[kind === 'ad' ? a.as : kind === 'adset' ? id : ''] || {}, c = D.camps[kind === 'campaign' ? id : (a.cp || s.cp)] || {};
+  var title = { ad: 'Ad ID', adset: 'Ad set ID', campaign: 'Campaign ID' }[kind];
+  $('dh').innerHTML = '<div><div class="muted small">' + title + '</div><div style="font-family:var(--mono);font-size:17px;font-weight:600">' + esc(id) + ' <button class="copy" data-copy="' + esc(id) + '">คัดลอก</button></div><div class="small muted">' +
+    esc(kind === 'ad' ? a.n : kind === 'adset' ? s.n : c.n) + '</div></div><button class="btn sm" id="closeD">ปิด ✕</button>';
+  var kv = '<div class="kv">';
+  if (kind === 'ad') kv += '<div>สถานะ</div><div>' + stBadge(a.eff) + ' <span class="muted small">(ตั้งไว้ ' + esc(a.st || '—') + ')</span></div><div>Post ID</div><div>' + postLink(a.post) + '</div><div>Ad set ID</div><div>' + idLink(a.as, 'adset') + ' ' + stBadge(s.eff) + '</div>';
+  if (kind !== 'campaign') kv += '<div>Campaign ID</div><div>' + idLink(a.cp || s.cp, 'campaign') + ' <span class="small muted">' + esc(c.n || '') + '</span></div>' +
+    '<div>งบ ad set/วัน</div><div>' + (s.b ? baht(s.b) : c.b ? 'งบแคมเปญ ' + baht(c.b) : '—') + ' · ' + esc(s.opt || '') + '</div>' +
+    '<div>พื้นที่</div><div class="small">' + esc(s.geo || '—') + '</div><div>อายุ</div><div>' + esc(s.age || '—') + ' · Advantage+ ' + esc(s.adv || '—') + '</div>' +
+    '<div>ความสนใจ</div><div class="small">' + esc(s.int || '—') + '</div>';
+  if (kind === 'adset') kv += '<div>สถานะ</div><div>' + stBadge(s.eff) + '</div><div>แอดในชุดนี้</div><div>' + adIds.map(function (x) { return idLink(x) + ' ' + stBadge(D.ads[x].eff); }).join('<br>') + '</div>';
+  if (kind === 'campaign') kv += '<div>สถานะ</div><div>' + stBadge(c.st) + ' · ' + esc(c.obj || '') + '</div><div>งบแคมเปญ</div><div>' + (c.b ? baht(c.b) : 'ตั้งที่ ad set') + '</div>';
+  kv += '</div>';
+  var acct = S.mode === 'acct';
+  var kp = '<div class="kpis" style="margin-bottom:12px">' + kpi('ค่าแอด', acct ? baht(m.spend) : '—', '') + kpi('แชท', n0(m.ch), '') + kpi('฿/แชท', baht(m.cpc), '') + kpi('เบอร์ใหม่', n0(m.phNew), 'ซ้ำ ' + m.phDup, 'hl') +
+    kpi('฿/เบอร์', baht(m.cpp), '') + kpi('นัด / สัญญา', n0(m.appt) + ' / ' + n0(m.sale), 'มาดูรถ ' + m.visit, 'good') + kpi('ไม่รับสาย', n0(m.noans), 'ยังไม่ติดตาม ' + m.none) + '</div>';
+  // รายวัน 14 วันบัญชี
+  var to = dayOf(D.now, ACCT()), days = daysBetween(addDays(to, -13), to), dd = {};
+  days.forEach(function (d) { dd[d] = { sp: 0, msg: 0, ph: 0 }; });
+  var set = {}; adIds.forEach(function (x) { set[x] = 1; });
+  D.daily.forEach(function (r) { if (set[r[1]] && dd[r[0]]) { dd[r[0]].sp += r[2]; dd[r[0]].msg += r[5]; } });
+  var sl = {}; D.leads.forEach(function (L) { if (set[L.ad] && !L.dup) { var d = dayOf(L.t, ACCT()); if (dd[d] && !sl[d + L.p]) { sl[d + L.p] = 1; dd[d].ph++; } } });
+  var daily = '<div class="small" style="font-weight:600;margin:6px 0">รายวัน 14 วันบัญชีล่าสุด</div><div class="tblwrap" style="max-height:none"><table class="t"><thead><tr><th class="l">วันบัญชี</th><th>ค่าแอด</th><th>แชท (Meta)</th><th>฿/แชท</th><th>เบอร์ใหม่</th><th>฿/เบอร์</th></tr></thead><tbody>' +
+    days.slice().reverse().map(function (d) { var x = dd[d]; return '<tr><td class="l">' + dLabel(d) + '</td><td>' + baht(x.sp) + '</td><td>' + n0(x.msg) + '</td><td>' + cls(div(x.sp, x.msg), 55, 90) + baht(div(x.sp, x.msg)) + '</span></td><td><b>' + x.ph + '</b></td><td>' + cls(div(x.sp, x.ph), 250, 400) + baht(div(x.sp, x.ph)) + '</span></td></tr>'; }).join('') + '</tbody></table></div>';
+  var leads = D.leads.filter(function (L) { return set[L.ad] && inR(L.t); }).sort(function (a, b) { return b.t - a.t; });
+  var ids = {}; ids[id] = 1; adIds.forEach(function (x) { ids[x] = 1; }); if (a.as) ids[a.as] = 1; if (kind === 'adset') ids[id] = 1;
+  var chg = D.changes.filter(function (x) { return (ids[x.id] || ids[x.as]) && (x.by && x.by !== 'Meta' || x.src === 'snapshot'); }).slice(0, 40);
+  $('db').innerHTML = kv + '<div class="small muted" style="margin-bottom:6px">ตัวเลขด้านล่างเป็นของช่วงที่เลือก: ' + dLabel(S.from) + (S.to !== S.from ? ' – ' + dLabel(S.to) : '') + ' (' + (acct ? 'วันบัญชี' : 'เวลาไทย') + ')</div>' + kp + daily +
+    '<div class="small" style="font-weight:600;margin:14px 0 6px">เบอร์ในช่วงนี้ (' + leads.length + ')</div>' + leadsTable(leads, kind === 'ad') +
+    '<div class="small" style="font-weight:600;margin:14px 0 6px">การแก้ล่าสุด (แอด + ad set)</div>' +
+    (chg.length ? '<div class="tblwrap" style="max-height:320px"><table class="t"><tbody>' + chg.map(function (x) { return '<tr><td class="l small">' + tTH(x.t) + '</td><td class="l small">' + esc(x.lv) + ' <span class="idp">' + esc(x.id) + '</span></td><td class="l small">' + esc(x.what) + '</td><td class="l wrap small">' + esc(x.a) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<div class="muted small">ไม่มีการแก้ใน 14 วัน</div>');
+  $('drawer').classList.add('open'); $('dbg').classList.add('open');
+}
+function closeDetail() { $('drawer').classList.remove('open'); $('dbg').classList.remove('open'); }
+
+/* =========================== events =========================== */
+document.addEventListener('click', function (e) {
+  var t = e.target.closest('[data-open]'); if (t) { e.preventDefault(); var p = t.getAttribute('data-open').split(':'); openDetail(p[0], p[1]); return; }
+  t = e.target.closest('[data-copy]'); if (t) { var v = t.getAttribute('data-copy'); if (navigator.clipboard) navigator.clipboard.writeText(v); t.textContent = 'คัดลอกแล้ว'; return; }
+  if (e.target.id === 'closeD' || e.target.id === 'dbg') { closeDetail(); return; }
+  t = e.target.closest('#tabs button'); if (t) { S.tab = t.dataset.tab; render(); return; }
+  t = e.target.closest('#presets button'); if (t) { applyPreset(t.dataset.p); render(); return; }
+  t = e.target.closest('#grp button'); if (t) { S.group = t.dataset.g; render(); return; }
+  t = e.target.closest('th[data-sort]'); if (t) { var k = t.dataset.sort; if (S.sort.k === k) S.sort.dir *= -1; else { S.sort.k = k; S.sort.dir = -1; } render(); return; }
+  t = e.target.closest('#kindChips button'); if (t) { S.leadKind = t.dataset.kind; render(); return; }
+  t = e.target.closest('#catChips button'); if (t) { S.leadCat = t.dataset.cat; render(); return; }
+  t = e.target.closest('#fuChips button'); if (t) { S.fuCat = t.dataset.fu; render(); return; }
+});
+document.addEventListener('change', function (e) {
+  var id = e.target.id;
+  if (id === 'mode') { S.mode = e.target.value; S.preset = 'custom'; render(); }
+  else if (id === 'dFrom' || id === 'dTo') { S.preset = 'custom'; S.from = $('dFrom').value || S.from; S.to = $('dTo').value || S.to; if (S.from > S.to) { var x = S.from; S.from = S.to; S.to = x; } render(); }
+  else if (id === 'onlyAct') { S.onlyActive = e.target.checked; render(); }
+  else if (id === 'chHuman') { S.chHuman = e.target.checked; render(); }
+});
+var qTimer = null;
+document.addEventListener('input', function (e) {
+  var id = e.target.id, map = { adQ: 'q', leadQ: 'leadQ', fuQ: 'fuQ', chQ: 'chQ' };
+  if (!map[id]) return;
+  S[map[id]] = e.target.value;
+  clearTimeout(qTimer); qTimer = setTimeout(function () { var pos = e.target.selectionStart; render(); var el = $(id); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (x) {} } }, 250);
+});
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDetail(); });
+$('btnRefresh').addEventListener('click', function () { load(true); });
+load(false);
 </script>
-
 </body>
 </html>
