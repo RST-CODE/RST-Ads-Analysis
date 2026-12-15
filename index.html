@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-<base target="_top">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RST Ads Dashboard</title>
@@ -149,6 +148,33 @@ table.t tfoot td{font-weight:600;background:#f8f9f7;position:sticky;bottom:0}
 <div class="drawer-bg" id="dbg"></div>
 <aside class="drawer" id="drawer"><div class="dh" id="dh"></div><div class="db" id="db"></div></aside>
 
+<script>
+/* ===== ใช้เฉพาะไฟล์ที่วางบนเว็บไซต์: ดึงข้อมูลจาก Apps Script ด้วยรหัส ===== */
+var API_URL = 'https://script.google.com/macros/s/ใส่_DEPLOYMENT_ID_ตรงนี้/exec';
+function apiKey() {
+  var k = '';
+  try { k = localStorage.getItem('rstDashKey') || ''; } catch (e) {}
+  if (!k) { k = prompt('ใส่รหัสเข้าดู RST Ads Dashboard') || ''; try { if (k) localStorage.setItem('rstDashKey', k); } catch (e) {} }
+  return k;
+}
+window.google = { script: { run: (function () {
+  var o = { _s: null, _f: null,
+    withSuccessHandler: function (f) { o._s = f; return o; },
+    withFailureHandler: function (f) { o._f = f; return o; },
+    getDashboard: function (force) {
+      var ok = o._s, fail = o._f;
+      fetch(API_URL + '?api=1&force=' + (force ? 1 : 0) + '&key=' + encodeURIComponent(apiKey()))
+        .then(function (r) { if (!r.ok) throw new Error('เรียก Apps Script ไม่สำเร็จ (HTTP ' + r.status + ') — เช็ก URL และสิทธิ์ Anyone'); return r.text(); })
+        .then(function (t) {
+          if (t.length < 60 && t.indexOf('bad key') >= 0) { try { localStorage.removeItem('rstDashKey'); } catch (e) {} throw new Error('รหัสไม่ถูกต้อง กด "รีเฟรชข้อมูล" แล้วใส่รหัสใหม่'); }
+          if (t.charAt(0) !== '{') throw new Error('ได้คำตอบที่ไม่ใช่ข้อมูล — ตรวจว่า Deploy เป็น New version และตั้งสิทธิ์ Anyone แล้ว');
+          ok(t);
+        })
+        .catch(function (e) { if (fail) fail(e); });
+    } };
+  return o;
+})() } };
+</script>
 <script>
 /* =========================== state & helpers =========================== */
 var D = null, IDX = null;
